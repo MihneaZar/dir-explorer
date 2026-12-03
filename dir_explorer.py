@@ -659,10 +659,17 @@ def explore_loop(current_path="."):
         if command == key.INSERT:
             for copy in console.copy:
                 try:
+                    attempt = 0
+                    name_base = copy[copy.rfind(NEXT_DIR) + 1:]
+                    full_name = name_base 
+                    while full_name in os.listdir(current_path):
+                        attempt += 1
+                        full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+
                     if os.path.isdir(copy):
-                        shutil.copytree(copy, current_path + NEXT_DIR + copy[copy.rfind(NEXT_DIR) + 1:], dirs_exist_ok=True)
+                        shutil.copytree(copy, current_path + NEXT_DIR + full_name, dirs_exist_ok=True)
                     else:
-                        shutil.copy(copy, current_path)
+                        shutil.copy(copy, current_path + NEXT_DIR + full_name)
 
                 except Exception as e:
                     e = str(e)
@@ -677,7 +684,14 @@ def explore_loop(current_path="."):
 
             for move in console.move:
                 try:
-                    shutil.move(move, current_path)
+                    attempt = 0
+                    name_base = copy[copy.rfind(NEXT_DIR) + 1:]
+                    full_name = name_base 
+                    while full_name in os.listdir(current_path):
+                        attempt += 1
+                        full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+
+                    shutil.move(move, current_path + NEXT_DIR + full_name)
 
                 except Exception as e:
                     e = str(e)

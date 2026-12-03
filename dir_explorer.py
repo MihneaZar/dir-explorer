@@ -691,7 +691,7 @@ def explore_loop(current_path="."):
                 try:
                     # in case directory/file already exists in current_path, adding ({copy_number}) at the end
                     attempt = 0
-                    name_base = copy[copy.rfind(NEXT_DIR) + 1:]
+                    name_base = move[move.rfind(NEXT_DIR) + 1:]
                     full_name = name_base 
                     while full_name in os.listdir(current_path):
                         attempt += 1

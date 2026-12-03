@@ -659,12 +659,17 @@ def explore_loop(current_path="."):
         if command == key.INSERT:
             for copy in console.copy:
                 try:
+                    # in case directory/file already exists in current_path, adding ({copy_number}) at the end
                     attempt = 0
                     name_base = copy[copy.rfind(NEXT_DIR) + 1:]
                     full_name = name_base 
                     while full_name in os.listdir(current_path):
                         attempt += 1
-                        full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+                        # for files with extensions, adding ({copy_number}) before extension
+                        if '.' in name_base:
+                            full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+                        else:
+                            full_name = f"{name_base} ({attempt})"
 
                     if os.path.isdir(copy):
                         shutil.copytree(copy, current_path + NEXT_DIR + full_name, dirs_exist_ok=True)
@@ -684,12 +689,17 @@ def explore_loop(current_path="."):
 
             for move in console.move:
                 try:
+                    # in case directory/file already exists in current_path, adding ({copy_number}) at the end
                     attempt = 0
                     name_base = copy[copy.rfind(NEXT_DIR) + 1:]
                     full_name = name_base 
                     while full_name in os.listdir(current_path):
                         attempt += 1
-                        full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+                        # for files with extensions, adding ({copy_number}) before extension
+                        if '.' in name_base:
+                            full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+                        else:
+                            full_name = f"{name_base} ({attempt})"
 
                     shutil.move(move, current_path + NEXT_DIR + full_name)
 

@@ -36,7 +36,7 @@ RUN_TYPES = [RUN_HERE, RUN_CLOSE, RUN_STAY]
 COMMAND_LIST = [key.ENTER, key.CTRL_S, key.CTRL_O, key.BACKSPACE, key.CTRL_G, key.CTRL_T, key.CTRL_D, key.CTRL_P, key.TAB, '`', '~', 
                 key.CTRL_N, key.CTRL_R, key.CTRL_C, key.CTRL_X, key.INSERT, key.CTRL_Z, key.DELETE, key.CTRL_B, key.CTRL_U, '?', key.ESC]
 
-RUNNABLES = ["exe", "py", "ba", "sh", "url", "bfg"] # bfg is big fish games lmao
+RUNNABLES = ["exe", "py", "bat", "sh", "url", "bfg"] # bfg is big fish games lmao
 
 DIR   = "dir"
 EXE   = "exe"
@@ -520,14 +520,14 @@ def explore_loop(current_path="."):
         # print path to selected file and copy it to clipboard
         if command == key.CTRL_P:
             file = files[curr_pos] 
-            console.separateInteraction(message=f'{colored("Path to selected directory/file copied to clipboard:", "yellow")}\n{colored((current_path + NEXT_DIR + file).replace(NEXT_DIR, "/"), "light_yellow")}\n')
-            pyperclip.copy((current_path + NEXT_DIR + file).replace(NEXT_DIR, "/"))
+            console.separateInteraction(message=f'{colored("Path to selected directory/file copied to clipboard:", "yellow")}\n{colored((current_path + NEXT_DIR + file), "light_yellow")}\n')
+            pyperclip.copy((current_path + NEXT_DIR + file))
             continue
 
         # print path to current directory and copy it to clipboard
         if command == key.CTRL_D:
-            console.separateInteraction(message=f'{colored("Path to current directory copied to clipboard:", "yellow")}\n{colored(current_path.replace(NEXT_DIR, "/"), "light_yellow")}\n')
-            pyperclip.copy(current_path.replace(NEXT_DIR, "/"))
+            console.separateInteraction(message=f'{colored("Path to current directory copied to clipboard:", "yellow")}\n{colored(current_path, "light_yellow")}\n')
+            pyperclip.copy(current_path)
             continue 
 
 

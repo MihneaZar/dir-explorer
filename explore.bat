@@ -1,0 +1,1 @@
+@python "%~dp0\dir_explorer.py" %*

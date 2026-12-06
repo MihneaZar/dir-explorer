@@ -14,6 +14,23 @@ To add the ```.bat``` file as an alias, the dir-explorer directory path must be 
 Now, the ```.bat``` file should be runnable from any directory (even without the extension). <br>
 Theoretically, simply closing all consoles and re-opening one should allow you to use the alias, but in my experience, Powershell (if not Windows cmd too) requires you to restart your computer.
 
+### Hotkey for dir-explorer
+Additionally, a hotkey can be added for the dir-explorer application (for either the ```.bat``` file or running the Python script directly). <br>
+The built-in Windows solution is creating a shortcut to the ```.bat``` file and adding a hotkey to it, but in my experience, hotkeys added like this tend not to be permanent (they seem to be lost on restart). Additionally, they are fixed to the ```Ctrl-Alt-{Key}``` format. <br>
+A much more customizable solution is using a specialized hotkey app like [AutoHotkey](https://www.autohotkey.com/).
+A simple ```.ahk``` script for creating a dir-explorer hotkey is:
+```
+#SingleInstance Force
+
+; dir-explorer
+!e::
+Run explore.bat \path\to\Desktop\
+return
+```
+Notably, it could also be ```python \path\to\dir_explorer.py``` and not even require a command alias or even a ```.bat``` file. However, don't forget to put all paths that contain spaces in double quotes ```""```!! <br>
+Note that if you run dir-explorer this way without giving it a (valid) path argument, it will always start in the same directory as the ```.ahk``` file. <br>
+Autohotkey (or equivalent) can be used for hotkeys to any number of runnable scripts and ```.exe``` files.
+
 ### Multiple aliases
 As a rather useful sidenote, once the console recognizes a directory as part of the Path variable, any ```.bat``` files (and ```.exe``` files as well) within it can be run from any other directory. <br>
 Therefore, a directory specifically for aliases can be made, to be able to universally run any batch script from it. <br>

@@ -36,7 +36,7 @@ RUN_TYPES = [RUN_HERE, RUN_CLOSE, RUN_STAY]
 COMMAND_LIST = [key.ENTER, key.CTRL_S, key.CTRL_O, key.BACKSPACE, key.CTRL_G, key.CTRL_T, key.CTRL_D, key.CTRL_P, key.TAB, '`', '~', 
                 key.CTRL_N, key.CTRL_R, key.CTRL_C, key.CTRL_X, key.INSERT, key.CTRL_Z, key.DELETE, key.CTRL_B, key.CTRL_U, '?', key.ESC]
 
-RUNNABLES = ["exe", "py", "bat", "sh", "url", "bfg"] # bfg is big fish games lmao
+RUNNABLES = ["exe", "py", "bat", "sh", "url", "bfg", "ahk"] # bfg is big fish games lmao, and ahk is autohotkey (https://www.autohotkey.com/)
 
 DIR   = "dir"
 EXE   = "exe"

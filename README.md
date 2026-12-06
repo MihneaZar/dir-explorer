@@ -1,5 +1,6 @@
 ## Description
 Console application for easier movement through directories (since W11 File Explorer tends to be annoyingly slow).
+Run with ```python dir_explorer.py```.
 
 ## Requirements
 - The [ConsoleListInterface](https://github.com/MihneaZar/ConsoleListInterface/) library for the console interface;

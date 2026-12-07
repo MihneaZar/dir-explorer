@@ -118,30 +118,34 @@ def update_goto_autocomplete(curr_string, saved_string):
         curr_dir = curr_string[:last_slash + 1] if last_slash != -1 else ".\\"
         clean_curr_dir = curr_dir.replace('/', NEXT_DIR) # using a 'clean' path (with only '\') since os.listdir and os.path.isdir have problems with '/'
 
-        # user might have typed a directory that does not actually exist
-        if os.path.isdir(clean_curr_dir): 
+        # re-reading autocomplete in case it's been changed in a different dir-explorer
+        # using try in case autocomplete file has not been created yet or it has been corrupted
+        try:
+            goto_autocomplete = json.load(open(GOTOFILE, encoding="utf-8")) # reading automplete file
+        except:
+            # fixing goto_autocomplete file
+            with open(GOTOFILE, 'w', encoding='utf-8') as file:
+                json.dump({}, file)
+            goto_autocomplete = {}
 
+        # if the first directory in the goto path is one of the saved dir paths, change the name to the absolute path
+        if clean_curr_dir != ".\\":
+            first_dir = clean_curr_dir[:clean_curr_dir.find(NEXT_DIR)] 
+            if first_dir in goto_autocomplete:
+                clean_curr_dir = goto_autocomplete[first_dir] + clean_curr_dir[clean_curr_dir.find(NEXT_DIR):]
+
+        # user might have typed a directory that does not actually exist
+        if os.path.isdir(clean_curr_dir):
             # only add the saved directories if in current dir from dir-explorer
             if clean_curr_dir == ".\\":
-                # re-reading autocomplete in case it's been changed in a different dir-explorer
-                # using try in case autocomplete file has not been created yet or it has been corrupted
-                try:
-                    goto_autocomplete = json.load(open(GOTOFILE, encoding="utf-8")) # reading automplete file
-                except:
-                    # fixing goto_autocomplete file
-                    with open(GOTOFILE, 'w', encoding='utf-8') as file:
-                        json.dump({}, file)
-                    goto_autocomplete = {}
                 new_autocomplete = [saved_dir for saved_dir in goto_autocomplete]
-
             else:
                 new_autocomplete = []
-            # input(new_autocomplete)
-
+            
+            # adding 
             new_autocomplete += [(curr_dir if curr_dir != ".\\" else "") + dir for dir in os.listdir(clean_curr_dir) 
                                  if os.path.isdir(clean_curr_dir + dir) and dir not in new_autocomplete] # avoiding adding same directory from saved and current directory
 
-    # input(new_autocomplete)
     return new_autocomplete
 
 
@@ -451,11 +455,28 @@ def explore_loop(current_path="."):
             new_path = console.separateInteraction(function=lambda: autocomplete(update_goto_autocomplete("", saved_string), updateAutocomplete=lambda string: update_goto_autocomplete(string, saved_string), prompt=colored("Go to directory: ", "yellow"), exitOnEsc=True), showCursor=True)
             if not new_path or new_path.isspace():
                 continue
-            
-            if new_path in goto_autocomplete:
-                new_path = goto_autocomplete[new_path]
-            else:
-                new_path = new_path.replace('/', NEXT_DIR)
+
+            new_path = new_path.replace('/', NEXT_DIR)
+
+            # re-reading autocomplete in case it's been changed in a different dir-explorer
+            # using try in case autocomplete file has not been created yet or it has been corrupted
+            try:
+                goto_autocomplete = json.load(open(GOTOFILE, encoding="utf-8")) # reading automplete file
+            except:
+                # fixing goto_autocomplete file
+                with open(GOTOFILE, 'w', encoding='utf-8') as file:
+                    json.dump({}, file)
+                goto_autocomplete = {}
+
+            # whether the path inputed used a saved goto entry
+            saved_goto = False
+
+            # replacing the first directory name with the saved path, if it exists
+            first_slash = new_path.find(NEXT_DIR) if NEXT_DIR in new_path else len(new_path)  
+            if new_path[:first_slash] in goto_autocomplete:
+                new_path = goto_autocomplete[new_path[:first_slash]] + new_path[first_slash:]
+
+                saved_goto = True
             
             if os.path.isdir(new_path):
                 os.chdir(new_path)
@@ -464,12 +485,13 @@ def explore_loop(current_path="."):
                 # might as well do this even if the path is actually absolute
                 new_path = os.getcwd()
 
-                # adding path to autocomplete if it's new
-                autocomplete_name = new_path[new_path.rfind(NEXT_DIR) + 1:]
-                if autocomplete_name not in goto_autocomplete:
-                    goto_autocomplete[autocomplete_name] = new_path
-                    with open(GOTOFILE, 'w', encoding='utf-8') as file:
-                        json.dump(goto_autocomplete, file)
+                # adding path to autocomplete if it didn't use an already saved path
+                if not saved_goto:
+                    autocomplete_name = new_path[new_path.rfind(NEXT_DIR) + 1:]
+                    if autocomplete_name not in goto_autocomplete:
+                        goto_autocomplete[autocomplete_name] = new_path
+                        with open(GOTOFILE, 'w', encoding='utf-8') as file:
+                            json.dump(goto_autocomplete, file)
 
                 current_path = new_path
                     

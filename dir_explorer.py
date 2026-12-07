@@ -122,7 +122,7 @@ def update_goto_autocomplete(curr_string, saved_string):
         # using try in case autocomplete file has not been created yet or it has been corrupted
         try:
             goto_autocomplete = json.load(open(GOTOFILE, encoding="utf-8")) # reading automplete file
-        except:
+        except (FileNotFoundError, UnicodeDecodeError, json.decoder.JSONDecodeError):
             # fixing goto_autocomplete file
             with open(GOTOFILE, 'w', encoding='utf-8') as file:
                 json.dump({}, file)
@@ -262,7 +262,7 @@ def explore_loop(current_path="."):
     # using try in case autocomplete file has not been created yet or it has been corrupted
     try:
         goto_autocomplete = json.load(open(GOTOFILE, encoding="utf-8")) # reading automplete file
-    except:
+    except (FileNotFoundError, UnicodeDecodeError, json.decoder.JSONDecodeError):
         # fixing goto_autocomplete file
         with open(GOTOFILE, 'w', encoding='utf-8') as file:
             json.dump({}, file)
@@ -462,7 +462,7 @@ def explore_loop(current_path="."):
             # using try in case autocomplete file has not been created yet or it has been corrupted
             try:
                 goto_autocomplete = json.load(open(GOTOFILE, encoding="utf-8")) # reading automplete file
-            except:
+            except (FileNotFoundError, UnicodeDecodeError, json.decoder.JSONDecodeError):
                 # fixing goto_autocomplete file
                 with open(GOTOFILE, 'w', encoding='utf-8') as file:
                     json.dump({}, file)
@@ -785,7 +785,7 @@ def explore_loop(current_path="."):
                     e += '.'
 
                 if "0x80270027" in e:
-                    e = colored("Directory is open in another application.\nClose the other application to be able to send to Recycle Bin.", "yellow")
+                    e = colored("File is open in another application.\nClose the other application to be able to send it to Recycle Bin.", "yellow")
 
                 console.separateInteraction(message=f'\n{e}\n')
 

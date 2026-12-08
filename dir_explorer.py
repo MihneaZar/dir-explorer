@@ -577,23 +577,25 @@ def explore_loop(current_path="."):
 
             if filepath and not filepath.isspace():
                 filepath = filepath.replace('/', NEXT_DIR) # easier to handle this way
-                last_dir = filepath.rfind(NEXT_DIR) if NEXT_DIR in filepath else 0
                 
                 try:
-                    # checking that each sub-directory of the path exists (and creating it if it doesn't)
+                    # creating the sub-directories of the inputed path that do not yet exist
                     path_comps = filepath.split(NEXT_DIR)[:-1] # -1 since the last component could be file
                     create_path = current_path
                     for comp in path_comps:
-                        # avoiding trying to create path components that are just '.' and '..'
-                        if comp.replace('.', ''):
-                            if comp not in os.listdir(create_path):
-                                os.mkdir(f"{create_path}{NEXT_DIR}{comp}")
-
                         # adding component to the creation path
                         create_path += NEXT_DIR + comp
 
+                        # ignoring '.' and '..' when creating path components 
+                        if comp.replace('.', ''):
+                            if not os.path.exists(create_path):
+                                os.mkdir(create_path)
+
+                    # last component in the inputed path
+                    last_comp = filepath.rfind(NEXT_DIR) + 1 if NEXT_DIR in filepath else 0
+
                     # input is a file if the last path component has a '.' in the name, that isn't in the first position (hidden folders)
-                    if '.' in filepath[last_dir + 1:]: # +1 for hidden folders
+                    if '.' in filepath[last_comp + 1:]: # +1 for hidden folders
                         # file with no extension
                         if filepath[-1] == '.':
                             filepath = filepath[:-1]
@@ -711,16 +713,17 @@ def explore_loop(current_path="."):
             for copy in console.copy:
                 try:
                     # in case directory/file already exists in current_path, adding ({copy_number}) at the end
-                    attempt = 0
+                    copy_number = 0
                     name_base = copy[copy.rfind(NEXT_DIR) + 1:]
                     full_name = name_base 
-                    while full_name in os.listdir(current_path):
-                        attempt += 1
+                    # while the filename exists in the current directory, add +1 to copy_number
+                    while os.path.exists(current_path + NEXT_DIR + full_name): 
+                        copy_number += 1
                         # for files with extensions, adding ({copy_number}) before extension
                         if '.' in name_base:
-                            full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+                            full_name = f"{name_base[:name_base.rfind('.')]} ({copy_number}){name_base[name_base.rfind('.'):]}"
                         else:
-                            full_name = f"{name_base} ({attempt})"
+                            full_name = f"{name_base} ({copy_number})"
 
                     if os.path.isdir(copy):
                         shutil.copytree(copy, current_path + NEXT_DIR + full_name, dirs_exist_ok=True)
@@ -741,16 +744,17 @@ def explore_loop(current_path="."):
             for move in console.move:
                 try:
                     # in case directory/file already exists in current_path, adding ({copy_number}) at the end
-                    attempt = 0
+                    copy_number = 0
                     name_base = move[move.rfind(NEXT_DIR) + 1:]
                     full_name = name_base 
-                    while full_name in os.listdir(current_path):
-                        attempt += 1
+                    # while the filename exists in the current directory, add +1 to copy_number
+                    while os.path.exists(current_path + NEXT_DIR + full_name): 
+                        copy_number += 1
                         # for files with extensions, adding ({copy_number}) before extension
                         if '.' in name_base:
-                            full_name = f"{name_base[:name_base.rfind('.')]} ({attempt}){name_base[name_base.rfind('.'):]}"
+                            full_name = f"{name_base[:name_base.rfind('.')]} ({copy_number}){name_base[name_base.rfind('.'):]}"
                         else:
-                            full_name = f"{name_base} ({attempt})"
+                            full_name = f"{name_base} ({copy_number})"
 
                     shutil.move(move, current_path + NEXT_DIR + full_name)
 

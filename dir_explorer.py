@@ -360,26 +360,37 @@ def explore_loop(current_path="."):
                     console.updatePos(0)
 
                 else: 
+                    # saving current file selected
+                    run_file = file
+
                     # re-reading run_type in case it's been changed in a different dir-explorer
                     run_type = yaml.safe_load(open(f"{DATAPATH}/running_type_menu.yaml"))["Selected"] # reading last selected run type
+                    
+                    # file has no extension, ignoring the '.' from hidden files and opening in notepad
                     if '.' not in file[1:]:
-                        # file has no extension, ignoring the '.' from hidden files
                         subprocess.run(f'start notepad {current_path + NEXT_DIR + file}', capture_output=False, shell=True)
+                    
+                    # running python files
                     elif file[file.rfind('.'):] == ".py":
-                        console.separateInteraction(function=lambda: run_exec(f'python3 "{current_path + NEXT_DIR + file}"', run_type),showCursor=True, startAtTop=True)
+                        console.separateInteraction(function=lambda: run_exec(f'python "{current_path + NEXT_DIR + file}"', run_type),showCursor=True, startAtTop=True)
                         console.setTitle("Dir-Explorer")
-                        # updating files in case the other program created/deleted files
-                        files = get_files(console, current_path)
-                        console.updateList(files)
+
+                    # running exe's, bat's and sh'es directly 
                     elif file[file.rfind('.'):] in [".exe", ".bat", ".sh"]: 
                         console.separateInteraction(function=lambda: run_exec(f'"{current_path + NEXT_DIR + file}"', run_type), showCursor=True, startAtTop=True)
                         console.setTitle("Dir-Explorer")
-                        # updating files in case the other program created/deleted files
-                        files = get_files(console, current_path)
-                        console.updateList(files)
 
+                    # otherwise open it in whatever Windows explorer opens it
                     else:
                         subprocess.run(f'explorer {current_path + NEXT_DIR + file}', capture_output=False, shell=True)
+
+                    # updating files in case the other program created/deleted files
+                    files = get_files(console, current_path)
+                    console.updateList(files)
+
+                    # moving back to the position of the original file, if it still exists
+                    if run_file in files:
+                        console.updatePos(files.index(run_file))
 
 
             except Exception as e:

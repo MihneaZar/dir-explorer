@@ -573,26 +573,49 @@ def explore_loop(current_path="."):
 
         # creating directory/file
         if command == key.CTRL_N:
-            filename = console.separateInteraction(function=lambda: input(f'{colored("Type name for new directory/file:", "yellow")}\n'), showCursor=True)
+            filepath = console.separateInteraction(function=lambda: input(f'{colored("Type name for new directory/file:", "yellow")}\n'), showCursor=True)
 
-            if filename and not filename.isspace():
+            if filepath and not filepath.isspace():
+                filepath = filepath.replace('/', NEXT_DIR) # easier to handle this way
+                last_dir = filepath.rfind(NEXT_DIR) if NEXT_DIR in filepath else 0
+                
                 try:
-                    # if there is a '.' in filename, it creates a file (if the extension is blank, Windows removes the dot by default)
-                    if '.' in filename[1:]: # [1:] for hidden folders
-                        open(f'{current_path}{NEXT_DIR}{filename}', "a") # !!! append is very important, because otherwise it can overwrite existing file!!!
-                    
-                        if filename[-1] == '.':
-                            filename = filename[:-1]
+                    # checking that each sub-directory of the path exists (and creating it if it doesn't)
+                    path_comps = filepath.split(NEXT_DIR)[:-1] # -1 since the last component could be file
+                    create_path = current_path
+                    for comp in path_comps:
+                        # avoiding trying to create path components that are just '.' and '..'
+                        if comp.replace('.', ''):
+                            if comp not in os.listdir(create_path):
+                                os.mkdir(f"{create_path}{NEXT_DIR}{comp}")
 
-                    # no '.' in filename, therefore it creates a directory
+                        # adding component to the creation path
+                        create_path += NEXT_DIR + comp
+
+                    # input is a file if the last path component has a '.' in the name, that isn't in the first position (hidden folders)
+                    if '.' in filepath[last_dir + 1:]: # +1 for hidden folders
+                        # file with no extension
+                        if filepath[-1] == '.':
+                            filepath = filepath[:-1]
+
+                        # with since otherwise it might memory leak
+                        with open(f'{current_path}{NEXT_DIR}{filepath}', "a") as file:  # !!! append is very important, because otherwise it can overwrite existing file!!!
+                            pass
+
+                    # no '.' in the name of the file, therefore it creates a directory
                     else:
-                        os.mkdir(f'{current_path}{NEXT_DIR}{filename}')
+                        os.mkdir(f'{current_path}{NEXT_DIR}{filepath}')
 
                     files = get_files(console, current_path)
                     console.updateList(files)
 
-                    new_position = files.index(filename)
-                    console.updatePos(new_position)
+                    # if adding a file into a sub-directory, moving position in current directory to the first sub-directory in the path
+                    # (which will be a sub-directory in the current directory)
+                    last_pos = filepath.find(NEXT_DIR) if NEXT_DIR in filepath else len(filepath)
+                    curr_subdir = filepath[:last_pos]
+                    if curr_subdir in files:
+                        new_position = files.index(filepath[:last_pos])
+                        console.updatePos(new_position)
                     
 
                 except Exception as e:
@@ -600,7 +623,13 @@ def explore_loop(current_path="."):
 
                     if "WinError" in e:
                         e = e[e.find("]")+2:e.find(":")]
-                        
+
+                    # for whatever reason, in Windows, only when creating a file with the same name as a directory
+                    # it gives a 'Permission denied' instead of a 'Cannot create a file when that file already exists'
+                    # y r u like dis microsoft 
+                    if "Permission denied" in e:
+                        e = "Cannot create a file when that file already exists."
+                    
                     if e[-1] != '.':
                         e += '.'
 

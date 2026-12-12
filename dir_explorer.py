@@ -372,12 +372,12 @@ def explore_loop(current_path="."):
                     
                     # running python files
                     elif file[file.rfind('.'):] == ".py":
-                        console.separateInteraction(function=lambda: run_exec(f'python "{current_path + NEXT_DIR + file}"', run_type),showCursor=True, startAtTop=True)
+                        console.separateInteraction(function=lambda: run_exec(f'python "{current_path + NEXT_DIR + file}"', run_type),showCursor=True, startAtTop=True, printEdges=False)
                         console.setTitle("Dir-Explorer")
 
                     # running exe's, bat's and sh'es directly 
                     elif file[file.rfind('.'):] in [".exe", ".bat", ".sh"]: 
-                        console.separateInteraction(function=lambda: run_exec(f'"{current_path + NEXT_DIR + file}"', run_type), showCursor=True, startAtTop=True)
+                        console.separateInteraction(function=lambda: run_exec(f'"{current_path + NEXT_DIR + file}"', run_type), showCursor=True, startAtTop=True, printEdges=False)
                         console.setTitle("Dir-Explorer")
 
                     # otherwise open it in whatever Windows explorer opens it

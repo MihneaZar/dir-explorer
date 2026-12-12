@@ -172,7 +172,7 @@ def print_tree(current_path):
     tree = subprocess.run(f'tree "{current_path}" /F', capture_output=True, universal_newlines=True, shell=True).stdout
 
     if tree.count('\n') > 9000:
-        raise Exception(colored("Directory tree too large to display.", "yellow"))
+        raise Exception("Too large.")
 
     
     # ignoring first three lines of output
@@ -302,7 +302,7 @@ def explore_loop(current_path="."):
     os.chdir(current_path)
 
     console = ConsoleListInterface(items=[], specialCommands=COMMAND_LIST, printFunc=lambda filename, max_name_width: 
-                                   print_filename(filename, max_name_width, current_path), helpSearchColor="yellow")
+                                   print_filename(filename, max_name_width, current_path), helpSearchColor="yellow", pointerColor="light_yellow", edgeColor="yellow")
     console.setTitle("Dir-Explorer")
 
     console.copy = []
@@ -319,7 +319,7 @@ def explore_loop(current_path="."):
         if command in [key.ENTER, key.CTRL_O, key.CTRL_P, key.CTRL_R, key.CTRL_C, key.CTRL_X, key.DELETE]:
             check_files = get_files(console, current_path)
             if check_files != files:
-                console.separateInteraction(message=colored("Directory contents have been changed outside this Dir-Explorer.\nDir-Explorer has updated the list automatically.\n", "yellow"))
+                console.separateInteraction(message=colored("Directory contents have been changed outside this Dir-Explorer.\n", "yellow") + colored("Dir-Explorer has updated the list automatically.\n", "yellow"))
 
                 files = check_files
                 console.updateList(files)
@@ -414,7 +414,7 @@ def explore_loop(current_path="."):
             file = files[curr_pos]
             if os.path.isdir(current_path + NEXT_DIR + file):
                 
-                console.separateInteraction(message=colored(f'\nThis is a directory.\n', 'yellow'))
+                console.separateInteraction(message=colored(f'This is a directory.\n', 'yellow'))
 
                 continue
 
@@ -526,7 +526,7 @@ def explore_loop(current_path="."):
         # print current directory tree        
         if command == key.CTRL_T:
             try:
-                console.separateInteraction(function=lambda: print_tree(current_path), startAtTop=True)
+                console.separateInteraction(function=lambda: print_tree(current_path), startAtTop=True, printEdges=False)
 
             except Exception as e:
                 e = str(e)
@@ -537,7 +537,7 @@ def explore_loop(current_path="."):
                 if e[-1] != '.':
                     e += '.'
 
-                else:
+                if e == "Too large.":
                     e = colored("Directory tree too large to display.", "yellow")
 
                 console.separateInteraction(message=f'\n{e}\n')
@@ -584,7 +584,7 @@ def explore_loop(current_path="."):
 
         # creating directory/file
         if command == key.CTRL_N:
-            filepath = console.separateInteraction(function=lambda: input(f'{colored("Type name for new directory/file:", "yellow")}\n'), showCursor=True)
+            filepath = console.separateInteraction(function=lambda: input(f'{colored("Type name for new directory/file:", "yellow")} '), showCursor=True)
 
             if filepath and not filepath.isspace():
                 filepath = filepath.replace('/', NEXT_DIR) # easier to handle this way
@@ -655,7 +655,7 @@ def explore_loop(current_path="."):
             file = files[curr_pos]
             color = get_file_color(file, current_path, use_light_yellow=True)
             
-            filename = console.separateInteraction(function=lambda: autocomplete([file], prompt=f"{colored('Rename', 'yellow')} {colored(file, color)} {colored('to:', 'yellow')}\n", exitOnEsc=True), showCursor=True)
+            filename = console.separateInteraction(function=lambda: autocomplete([file], prompt=f"{colored('Rename', 'yellow')} {colored(file, color)} {colored('to:', 'yellow')} ", exitOnEsc=True), showCursor=True)
 
             if filename and not filename.isspace():
                 try:
@@ -829,9 +829,9 @@ def explore_loop(current_path="."):
                     e += '.'
 
                 if "0x80270027" in e:
-                    e = colored("File is open in another application.\nClose the other application to be able to send it to Recycle Bin.", "yellow")
+                    e = colored("File is open in another application.\n", "yellow") + colored("Close the other application to be able to send it to Recycle Bin.", "yellow")
 
-                console.separateInteraction(message=f'\n{e}\n')
+                console.separateInteraction(message=f'{e}\n')
 
             continue
 
@@ -851,7 +851,7 @@ def explore_loop(current_path="."):
             continue
 
         if command == '?':
-            console.separateInteraction(function= lambda: MenuInterface.helpMenu(yaml.safe_load(open(f"{DATAPATH}/help_menu.yaml")), 'light_yellow', 'yellow'))
+            console.separateInteraction(function=lambda: MenuInterface.helpMenu(yaml.safe_load(open(f"{DATAPATH}/help_menu.yaml")), 'light_yellow', 'yellow', pointerColor="light_yellow", edgeColor="yellow"))
 
         # quit application
         if command == key.ESC:

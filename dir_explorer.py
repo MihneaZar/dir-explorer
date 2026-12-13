@@ -81,7 +81,7 @@ def set_top_text(console, current_path):
     top_text += f"{colored('Copy', 'yellow')}: {', '.join(get_copy_move_name(copy) for copy in console.copy)}\n" if console.copy else ""
     top_text += f"{colored('Move', 'yellow')}: {', '.join(get_copy_move_name(move) for move in console.move)}\n" if console.move else ""
 
-    console.setTopText(top_text)
+    console.setTopText(top_text, dontPrintList=True)
 
 
 def get_files(console, current_path):

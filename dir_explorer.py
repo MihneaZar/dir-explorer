@@ -76,12 +76,12 @@ def get_copy_move_name(path):
     return colored(filename, get_file_color(filename, filepath, use_light_yellow=True))
 
 
-def set_top_text(console, current_path):
+def set_top_text(console, current_path, dont_print_list=True):
     top_text = colored(f'{HOMEDRIVE}\n', 'light_yellow') if current_path == f'{HOMEDRIVE}\\' else colored(f'{current_path}\n', 'light_yellow')
     top_text += f"{colored('Copy', 'yellow')}: {', '.join(get_copy_move_name(copy) for copy in console.copy)}\n" if console.copy else ""
     top_text += f"{colored('Move', 'yellow')}: {', '.join(get_copy_move_name(move) for move in console.move)}\n" if console.move else ""
 
-    console.setTopText(top_text, dontPrintList=True)
+    console.setTopText(top_text, dontPrintList=dont_print_list)
 
 
 def get_files(console, current_path):
@@ -698,7 +698,7 @@ def explore_loop(current_path="."):
 
                 console.copy += [filepath]
                             
-            set_top_text(console, current_path)
+            set_top_text(console, current_path, dont_print_list=False)
 
             continue
 
@@ -715,7 +715,7 @@ def explore_loop(current_path="."):
 
                 console.move += [filepath]
 
-            set_top_text(console, current_path)
+            set_top_text(console, current_path, dont_print_list=False)
 
             continue
 
@@ -799,7 +799,7 @@ def explore_loop(current_path="."):
             console.move = []
 
             if changed:
-                set_top_text(console, current_path)
+                set_top_text(console, current_path, dont_print_list=False)
 
             continue
 

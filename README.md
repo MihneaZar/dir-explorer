@@ -2,6 +2,13 @@
 Console application for easier movement through directories (since W11 File Explorer tends to be annoyingly slow). <br>
 Run with ```python dir_explorer.py```.
 
+## Requirements
+- The [ConsoleListInterface](https://github.com/MihneaZar/ConsoleListInterface/) library for the console interface;
+- The [filetype](https://pypi.org/project/filetype/) library for checking if files are images;
+- The [Send2Trash](https://pypi.org/project/Send2Trash/) library for sending files to trash / recycle bin;
+- The [pyperclip](https://pypi.org/project/pyperclip/) library for copying paths to clipboard;
+- The [PyYAML](https://pypi.org/project/PyYAML/) library for help page and switching running type menus.
+
 ## Creating a Windows Alias
 Since this application was developed as a console-based (faster) equivalent to Windows File Explorer, being able to run it from any directory is pretty much essential. <br>
 The ```explore.bat``` file is provided to be used as the alias. The name can be changed to anything else, to be used to run dir-explorer from any directory. <br>
@@ -35,14 +42,6 @@ Autohotkey (or equivalent) can be used for hotkeys to any number of runnable scr
 As a rather useful sidenote, once the console recognizes a directory as part of the Path variable, any ```.bat``` files (and ```.exe``` files as well) within it can be run from any other directory. <br>
 Therefore, a directory specifically for aliases can be made, to be able to universally run any batch script from it. <br>
 Notably, the ```"%~dp0\dir_explorer.py"``` part in the ```explore.bat``` file needs to be changed to the absolute path of ```dir_explorer.py``` (since ```%~dp0``` is simply just the directory of the batch script). Don't forget to use double quotes ```""``` if the path has spaces!!
-
-
-## Requirements
-- The [ConsoleListInterface](https://github.com/MihneaZar/ConsoleListInterface/) library for the console interface;
-- The [filetype](https://pypi.org/project/filetype/) library for checking if files are images;
-- The [Send2Trash](https://pypi.org/project/Send2Trash/) library for sending files to trash / recycle bin;
-- The [pyperclip](https://pypi.org/project/pyperclip/) library for copying paths to clipboard;
-- The [PyYAML](https://pypi.org/project/PyYAML/) library for help page and switching running type menus.
 
 ## Additional Information
 The commands ```python dir_explorer.py -h``` or ```python dir_explorer.py --help``` explain how to give a path argument to the Dir-Explorer. <br>

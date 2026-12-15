@@ -76,10 +76,15 @@ def get_copy_move_name(path):
     return colored(filename, get_file_color(filename, filepath, use_light_yellow=True))
 
 
-def set_top_text(console, current_path, dont_print_list=True):
-    top_text = colored(f'{HOMEDRIVE}\n', 'light_yellow') if current_path == f'{HOMEDRIVE}\\' else colored(f'{current_path}\n', 'light_yellow')
-    top_text += f"{colored('Copy', 'yellow')}: {', '.join(get_copy_move_name(copy) for copy in console.copy)}\n" if console.copy else ""
-    top_text += f"{colored('Move', 'yellow')}: {', '.join(get_copy_move_name(move) for move in console.move)}\n" if console.move else ""
+def set_top_text(console: ConsoleListInterface, current_path, dont_print_list=True):
+    path_comps = current_path.split(NEXT_DIR)
+    top_text = [[colored(comp + NEXT_DIR, "light_yellow") for comp in path_comps[:-1]] + [colored(path_comps[-1], "light_yellow")]]
+    if console.copy:
+        top_text.append([f"{colored('Copy', 'yellow')}: "] + [f"{get_copy_move_name(copy)}, " for copy in console.copy[:-1]] + [get_copy_move_name(console.copy[-1])])
+    if console.move:
+        top_text.append([f"{colored('Move', 'yellow')}: "] + [f"{get_copy_move_name(move)}, " for move in console.move[:-1]] + [get_copy_move_name(console.move[-1])])
+
+    top_text.append([])
 
     console.setTopText(top_text, dontPrintList=dont_print_list)
 

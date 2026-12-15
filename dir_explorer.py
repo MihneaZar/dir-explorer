@@ -559,13 +559,13 @@ def explore_loop(current_path="."):
         if command == key.CTRL_P:
             file = files[curr_pos] 
             pyperclip.copy((current_path + NEXT_DIR + file))
-            console.separateInteraction(message=f'{colored("Path to selected directory/file copied to clipboard:", "yellow")}\n{colored((current_path + NEXT_DIR + file), "light_yellow")}\n')
+            console.separateInteraction(message=f'{colored("Path to selected directory/file copied to clipboard:", "yellow")}\n{colored((current_path + NEXT_DIR + file), "light_yellow").replace(NEXT_DIR, "/")}\n')
             continue
 
         # print path to current directory and copy it to clipboard
         if command == key.CTRL_D:
             pyperclip.copy(current_path)
-            console.separateInteraction(message=f'{colored("Path to current directory copied to clipboard:", "yellow")}\n{colored(current_path, "light_yellow")}\n')
+            console.separateInteraction(message=f'{colored("Path to current directory copied to clipboard:", "yellow")}\n{colored(current_path, "light_yellow").replace(NEXT_DIR, "/")}\n')
             continue 
 
 

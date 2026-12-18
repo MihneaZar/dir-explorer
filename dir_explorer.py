@@ -664,7 +664,7 @@ def explore_loop(current_path="."):
 
             if filename and not filename.isspace():
                 try:
-                    if '.' in file[1:] and '.' not in filename[1:]:
+                    if '.' in file[1:] and '.' not in filename[1:] and not os.path.isdir(f'{current_path}{NEXT_DIR}{file}'):
                         filename = filename + file[file.rfind('.'):]
                     os.rename(f'{current_path}{NEXT_DIR}{file}', f'{current_path}{NEXT_DIR}{filename}')
 

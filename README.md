@@ -1,3 +1,5 @@
+# Dir-Explorer
+
 ## Description
 Console application for easier movement through directories (since W11 File Explorer tends to be annoyingly slow). <br>
 Run with ```python dir_explorer.py```.
